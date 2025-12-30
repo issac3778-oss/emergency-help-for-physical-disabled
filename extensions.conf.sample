@@ -1,0 +1,17 @@
+; Sample Asterisk dialplan to originate outgoing calls triggered by local server
+[outgoing]
+; extensions.conf sample — adapt contexts and channel names to your gateway
+; Usage: originate Local/NUMBER@outgoing
+
+exten => _X.,1,NoOp(Outgoing call to ${EXTEN})
+ same => n,Set(CALLERID(num)="HELP-BOX" <1000>)
+ same => n,Playback(youve-reached)
+ same => n,Dial(SIP/gateway/${EXTEN},30)
+ same => n,Hangup()
+
+[internal]
+exten => 1000,1,Answer()
+ same => n,Playback(hello)
+ same => n,Hangup()
+
+; Note: Replace SIP/gateway/ with your SIP trunk/gateway channel name.

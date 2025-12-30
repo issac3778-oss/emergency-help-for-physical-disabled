@@ -1,0 +1,14 @@
+[Unit]
+Description=Emergency Button Call Trigger Server
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/emergency-button
+Environment=PATH=/opt/emergency-button/venv/bin:/usr/bin:/bin
+ExecStart=/opt/emergency-button/venv/bin/python /opt/emergency-button/call_server.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

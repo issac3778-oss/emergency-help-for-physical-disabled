@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Emergency Help Button</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="container" role="main">
+        <header class="topbar">
+            <h1 id="app-title">Emergency Help</h1>
+            <button id="infoBtn" class="icon-btn" aria-label="Open instructions">?</button>
+        </header>
+
+        <!-- Onboarding modal (shows once) -->
+        <div id="onboard" class="modal" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+            <div class="modal-content">
+                <h2 id="onboardTitle">How this emergency button works</h2>
+                <ol>
+                    <li><strong>Set an emergency number</strong> — enter a phone number and press <em>Save</em>. This is used for Call/SMS.</li>
+                    <li><strong>Press HELP</strong> — the large button will sound an alert and can trigger your local call system if configured.</li>
+                    <li><strong>Offline option</strong> — for automatic PSTN dialing without internet, use the Raspberry Pi + Asterisk gateway described in the docs (see link below).</li>
+                </ol>
+                <p class="small muted">You can re-open these instructions anytime with the <strong>?</strong> button.</p>
+                <div class="row" style="justify-content:flex-end;margin-top:12px">
+                    <button id="gotIt" class="btn small">Got it</button>
+                </div>
+                <p class="muted small" style="margin-top:8px">More: <a href="docs/option3_hardware.md">Offline gateway setup</a></p>
+            </div>
+        </div>
+
+        <!-- Big friendly help button -->
+        <div class="hero">
+            <button id="helpCircle" class="help-circle" aria-label="Big help button">HELP</button>
+            <div id="heroMessage" class="emergency-message" aria-hidden="true"></div>
+        </div>
+
+        <section aria-labelledby="contact-section" class="card">
+            <h2 id="contact-section">Emergency Contact</h2>
+            <label for="phone" class="sr-only">Phone number</label>
+            <div class="row">
+                <input id="phone" type="tel" inputmode="tel" placeholder="+1234567890" aria-label="Emergency phone number">
+                <button id="saveContact" class="btn small" aria-label="Save emergency contact">Save</button>
+            </div>
+            <p id="savedContact" class="muted" aria-live="polite"></p>
+            <p class="muted small">Tip: Use a toll-free or local emergency number. This number will only be stored locally on this device.</p>
+        </section>
+
+        <section aria-labelledby="actions" class="card">
+            <h2 id="actions">Actions</h2>
+            <label for="customMsg" class="sr-only">Custom alert message</label>
+            <textarea id="customMsg" rows="3" placeholder="I need help. Please send assistance to my location." aria-label="Custom alert message" style="width:100%;margin-bottom:10px;padding:10px;border-radius:8px;border:1px solid #222;background:#080808;color:#fff"></textarea>
+            <div class="grid">
+                <a id="callBtn" class="btn primary" href="#" role="button" aria-pressed="false">Call (uses your phone)</a>
+                <a id="smsBtn" class="btn secondary" href="#" role="button" aria-pressed="false">SMS (uses your phone)</a>
+                <button id="voiceBtn" class="btn accent" aria-pressed="false">Voice Alert (play sound)</button>
+            </div>
+            <p class="hint">Tip: On mobile, call/SMS will open your dialer/messaging app.</p>
+        </section>
+
+        <section aria-labelledby="how" class="card">
+            <h2 id="how">Quick overview (visible)</h2>
+            <ul>
+                <li><strong>Immediate alert:</strong> Press the big HELP button to play a loud voice alert and vibration (if supported).</li>
+                <li><strong>Automatic calls:</strong> To place automatic PSTN calls without a phone, set up the Raspberry Pi gateway in <a href="docs/option3_hardware.md">docs/option3_hardware.md</a>.</li>
+                <li><strong>Privacy:</strong> Numbers you save are stored only in your browser's local storage.</li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="settings" class="card small">
+            <h2 id="settings">Accessibility & Shortcuts</h2>
+            <ul>
+                <li>Large controls, high-contrast mode, and keyboard support.</li>
+                <li>Press <strong>Shift + E</strong> to activate Voice Alert.</li>
+            </ul>
+        </section>
+
+        <div id="liveStatus" class="sr-only" aria-live="assertive"></div>
+    </main>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Help Button</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: black;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .help-button {
+            width: 80%;
+            max-width: 500px;
+            height: 200px;
+            background-color: red;
+            color: white;
+            border: 10px solid white;
+            border-radius: 20px;
+            font-size: 80px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 8px 16px rgba(255, 255, 255, 0.3);
+        }
+
+        .help-button:hover {
+            background-color: darkred;
+            transform: scale(1.05);
+            box-shadow: 0 12px 24px rgba(255, 255, 255, 0.5);
+        }
+
+        .help-button:active {
+            transform: scale(0.95);
+        }
+
+        .emergency-message {
+            margin-top: 50px;
+            font-size: 60px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .help-button {
+                width: 90%;
+                height: 150px;
+                font-size: 60px;
+            }
+
+            .emergency-message {
+                font-size: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .help-button {
+                width: 95%;
+                height: 120px;
+                font-size: 48px;
+            }
+
+            .emergency-message {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="help-button" id="helpBtn">HELP</button>
+        <div class="emergency-message" id="message"></div>
+    </div>
+
+    <script>
+        const helpBtn = document.getElementById('helpBtn');
+        const message = document.getElementById('message');
+
+        helpBtn.addEventListener('click', function() {
+            // Display emergency message
+            message.textContent = 'Emergency! Please help me.';
+            
+            // Play alarm sound
+            playAlarm();
+        });
+
+        function playAlarm() {
+            // Use Speech Synthesis to say "Emergency Help"
+            const utterance = new SpeechSynthesisUtterance('Emergency Help');
+            
+            // Set speech parameters for louder, clearer sound
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            utterance.volume = 1; // Maximum volume
+            
+            // Speak the message
+            window.speechSynthesis.speak(utterance);
+            
+            // Also play a beep sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+    </script>
+</body>
+</html>
